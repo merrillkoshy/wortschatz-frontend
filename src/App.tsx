@@ -1,35 +1,79 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import {
+  Button,
+  Container,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useEffect, useState } from "react";
+import { addWord, fetchWords } from "./api/words";
+import type { WordEntry } from "./types/word";
 
-function App() {
-  const [count, setCount] = useState(0)
+export default function App() {
+  const [words, setWords] = useState<WordEntry[]>([]);
+  const [german, setGerman] = useState("");
+  const [english, setEnglish] = useState("");
+
+  useEffect(() => {
+    fetchWords().then(setWords);
+  }, []);
+
+  const handleAdd = async () => {
+    if (!german || !english) return;
+    const newWord = await addWord({ german, english });
+    setWords([...words, newWord]);
+    setGerman("");
+    setEnglish("");
+  };
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
-      </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
-}
+    <Container maxWidth="sm" sx={{ mt: 4 }}>
+      <Typography variant="h4" gutterBottom>
+        Wortschatz
+      </Typography>
 
-export default App
+      <TextField
+        label="German"
+        value={german}
+        onChange={(e) => setGerman(e.target.value)}
+        sx={{ mr: 1 }}
+      />
+      <TextField
+        label="English"
+        value={english}
+        onChange={(e) => setEnglish(e.target.value)}
+        sx={{ mr: 1 }}
+      />
+      <Button variant="contained" onClick={handleAdd}>
+        Add
+      </Button>
+
+      <TableContainer component={Paper} sx={{ mt: 4 }}>
+        <Table>
+          <TableHead>
+            <TableRow>
+              <TableCell>ID</TableCell>
+              <TableCell>German</TableCell>
+              <TableCell>English</TableCell>
+            </TableRow>
+          </TableHead>
+          <TableBody>
+            {words.map((w) => (
+              <TableRow key={w.id}>
+                <TableCell>{w.id}</TableCell>
+                <TableCell>{w.german}</TableCell>
+                <TableCell>{w.english}</TableCell>
+              </TableRow>
+            ))}
+          </TableBody>
+        </Table>
+      </TableContainer>
+    </Container>
+  );
+}
